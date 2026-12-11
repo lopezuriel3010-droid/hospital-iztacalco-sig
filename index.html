@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIG Iztacalco — Propuesta de Hospital Público | FI UNAM</title>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css"
+  />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Barra superior -->
+    <header class="topbar" role="banner">
+      <div class="topbar__brand">
+        <button
+          id="btn-toggle-sidebar"
+          class="icon-btn"
+          type="button"
+          title="Mostrar u ocultar panel de capas"
+          aria-expanded="true"
+          aria-controls="sidebar"
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+        <div class="brand-text">
+          <span class="brand-text__eyebrow">Facultad de Ingeniería · UNAM · SIG</span>
+          <h1 class="brand-text__title">Propuesta de Hospital Público — Alcaldía Iztacalco</h1>
+        </div>
+      </div>
+
+      <nav class="topbar__actions" aria-label="Controles de vista y presentación">
+        <button id="btn-view-cdmx" class="nav-btn" type="button" title="Vista general de la Ciudad de México">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z"></path>
+          </svg>
+          <span>Vista CDMX</span>
+        </button>
+        <button id="btn-view-iztacalco" class="nav-btn nav-btn--primary" type="button" title="Enfocar área de estudio en Iztacalco">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path>
+            <circle cx="12" cy="12" r="8"></circle>
+          </svg>
+          <span>Zoom Iztacalco</span>
+        </button>
+        <button id="btn-presentation" class="nav-btn nav-btn--accent" type="button" title="Alternar modo presentación a pantalla completa">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+          <span id="label-presentation">Modo Presentación</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Área principal -->
+    <main class="workspace">
+      <!-- Panel lateral colapsable -->
+      <aside id="sidebar" class="sidebar" aria-label="Control de capas temáticas">
+        <div class="sidebar__header">
+          <div>
+            <h2 class="sidebar__title">Capas del Proyecto</h2>
+            <p class="sidebar__subtitle" id="data-status">Cargando base_iztacalco.geojson…</p>
+          </div>
+          <button id="btn-collapse-sidebar" class="close-btn" type="button" title="Colapsar panel" aria-label="Colapsar panel">
+            ×
+          </button>
+        </div>
+
+        <div class="stats-grid" aria-label="Resumen de entidades">
+          <div class="stat-box">
+            <span class="stat-box__value" id="stat-ageb">—</span>
+            <span class="stat-box__label">Polígonos</span>
+          </div>
+          <div class="stat-box stat-box--highlight">
+            <span class="stat-box__value" id="stat-strategic">—</span>
+            <span class="stat-box__label">Zonas Óptimas</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-box__value" id="stat-hospitals">—</span>
+            <span class="stat-box__label">Hospitales (Pts)</span>
+          </div>
+        </div>
+
+        <div class="layers-list">
+          <!-- Capa 1: Aptitud Territorial -->
+          <section class="layer-card" data-layer-card="aptitud">
+            <div class="layer-card__top">
+              <div class="layer-card__info">
+                <span class="layer-dot layer-dot--aptitud"></span>
+                <div>
+                  <h3 class="layer-card__name">Aptitud Territorial por AGEB</h3>
+                  <span class="layer-card__meta" id="meta-aptitud">MultiPolygon · 5 clases</span>
+                </div>
+              </div>
+              <label class="switch" title="Encender o apagar Aptitud Territorial">
+                <input type="checkbox" id="toggle-aptitud" checked />
+                <span class="switch__slider"></span>
+              </label>
+            </div>
+            <div class="layer-card__opacity">
+              <label for="opacity-aptitud">Opacidad</label>
+              <input type="range" id="opacity-aptitud" min="0" max="100" value="78" />
+              <span class="opacity-val" id="val-opacity-aptitud">78%</span>
+            </div>
+          </section>
+
+          <!-- Capa 2: Zonas Estratégicas Propuestas -->
+          <section class="layer-card" data-layer-card="strategic">
+            <div class="layer-card__top">
+              <div class="layer-card__info">
+                <span class="layer-dot layer-dot--strategic"></span>
+                <div>
+                  <h3 class="layer-card__name">Zonas Estratégicas Propuestas</h3>
+                  <span class="layer-card__meta" id="meta-strategic">MultiPolygon · aptitud ≥ 0.65</span>
+                </div>
+              </div>
+              <label class="switch" title="Encender o apagar Zonas Estratégicas">
+                <input type="checkbox" id="toggle-strategic" checked />
+                <span class="switch__slider"></span>
+              </label>
+            </div>
+            <div class="layer-card__opacity">
+              <label for="opacity-strategic">Opacidad</label>
+              <input type="range" id="opacity-strategic" min="0" max="100" value="95" />
+              <span class="opacity-val" id="val-opacity-strategic">95%</span>
+            </div>
+          </section>
+
+          <!-- Capa 3: Hospitales Públicos Existentes -->
+          <section class="layer-card" data-layer-card="hospitals">
+            <div class="layer-card__top">
+              <div class="layer-card__info">
+                <span class="layer-dot layer-dot--hospital">+</span>
+                <div>
+                  <h3 class="layer-card__name">Hospitales Públicos Existentes</h3>
+                  <span class="layer-card__meta" id="meta-hospitals">Point · Marcador médico</span>
+                </div>
+              </div>
+              <label class="switch" title="Encender o apagar Hospitales Existentes">
+                <input type="checkbox" id="toggle-hospitals" checked />
+                <span class="switch__slider"></span>
+              </label>
+            </div>
+            <div class="layer-card__opacity">
+              <label for="opacity-hospitals">Opacidad</label>
+              <input type="range" id="opacity-hospitals" min="0" max="100" value="100" />
+              <span class="opacity-val" id="val-opacity-hospitals">100%</span>
+            </div>
+            <p class="layer-card__notice hidden" id="notice-hospitals">
+              El archivo <code>base_iztacalco.geojson</code> actual solo contiene geometrías <code>MultiPolygon</code> (0 entidades <code>Point</code>). Si agregas puntos de hospitales al GeoJSON, se dibujarán automáticamente aquí.
+            </p>
+          </section>
+        </div>
+
+        <footer class="sidebar__footer">
+          <p>Fuentes: <code>./data/base_iztacalco.geojson</code> · <code>./data/hospitales_cdmx.geojson</code></p>
+          <p id="crs-note">Reproyección automática EPSG:32614 → WGS84</p>
+        </footer>
+      </aside>
+
+      <!-- Contenedor del mapa -->
+      <div class="map-stage">
+        <div id="map" class="map-canvas" role="region" aria-label="Mapa interactivo de Iztacalco"></div>
+
+        <!-- Overlay de carga -->
+        <div id="loader" class="loader-overlay" aria-live="polite">
+          <div class="loader-card">
+            <div class="spinner"></div>
+            <p id="loader-text">Procesando y reproyectando capas GeoJSON…</p>
+          </div>
+        </div>
+
+        <!-- Leyenda flotante -->
+        <aside id="legend" class="legend-card" aria-label="Leyenda cartográfica">
+          <div class="legend-card__header">
+            <h2 class="legend-card__title">Leyenda</h2>
+            <button id="btn-toggle-legend" class="legend-toggle" type="button" title="Minimizar leyenda" aria-expanded="true">
+              −
+            </button>
+          </div>
+          <div id="legend-body" class="legend-card__body">
+            <div class="legend-section">
+              <p class="legend-section__title">Aptitud Territorial (índice 0–1)</p>
+              <ul class="legend-list">
+                <li><span class="swatch" style="background:#065f46"></span><span>0.65 – 0.72 · Muy Alta (Óptima)</span></li>
+                <li><span class="swatch" style="background:#0d9488"></span><span>0.55 – 0.64 · Alta</span></li>
+                <li><span class="swatch" style="background:#3b82f6"></span><span>0.40 – 0.54 · Media</span></li>
+                <li><span class="swatch" style="background:#93c5fd"></span><span>0.25 – 0.39 · Baja</span></li>
+                <li><span class="swatch" style="background:#cbd5e1"></span><span>&lt; 0.25 · Muy Baja</span></li>
+              </ul>
+            </div>
+
+            <div class="legend-section">
+              <p class="legend-section__title">Capas Superpuestas</p>
+              <ul class="legend-list">
+                <li>
+                  <span class="swatch swatch--strategic"></span>
+                  <span>Zonas Estratégicas Propuestas (≥ 0.65)</span>
+                </li>
+                <li>
+                  <span class="swatch swatch--hospital">+</span>
+                  <span>Hospitales Públicos Existentes</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
